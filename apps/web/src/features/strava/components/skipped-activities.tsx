@@ -1,5 +1,5 @@
+import { SectionHeading } from "@/components/layouts/page";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { SectionHeading } from "@/features/strava/components/prose";
 import type { SkippedActivity } from "@/lib/api/model/skipped-activity.gen";
 import { localDay } from "@/lib/format";
 

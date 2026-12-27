@@ -200,6 +200,16 @@
   }
 }
 
+/* Recharts draws in focusable groups. A press passes through to the chart, which takes the arrow keys. */
+[data-slot="chart"] .recharts-surface * {
+  pointer-events: none;
+}
+
+/* A pause mark keeps its tooltip. */
+[data-slot="chart"] .recharts-surface :has(> title) {
+  pointer-events: auto;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .chart-trace,
   [data-slot="chart"] .recharts-surface {

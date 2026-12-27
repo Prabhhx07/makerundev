@@ -1,4 +1,6 @@
 import datetime as dt
+import json
+import re
 from pathlib import Path
 
 import openapi
@@ -301,6 +303,18 @@ def test_the_committed_openapi_schema_matches_the_app():
     committed = Path(openapi.SCHEMA).read_text()
 
     assert committed == openapi.render(), "apps/server/openapi.json is stale: run make openapi"
+
+
+def test_the_readme_lists_every_api_route():
+    readme = openapi.SCHEMA.with_name("README.md").read_text()
+    listed = re.findall(r"^\| `([A-Z]+ /api/[^`?]+)", readme, re.MULTILINE)
+    served = [
+        f"{method.upper()} {path.replace('{activity_id}', '{id}')}"
+        for path, methods in json.loads(openapi.SCHEMA.read_text())["paths"].items()
+        for method in methods
+    ]
+
+    assert sorted(listed) == sorted(served)
 
 
 def test_from_and_to_are_whole_local_days_in_the_athletes_timezone(tmp_path, make_fit):

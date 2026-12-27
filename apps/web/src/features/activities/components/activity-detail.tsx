@@ -1,5 +1,5 @@
 import { Link, useSearch } from "@tanstack/react-router";
-import { type ReactNode, useEffect } from "react";
+import type { ReactNode } from "react";
 
 import { isDemo } from "@/lib/demo";
 import { Page, PageHeading } from "@/components/layouts/page";
@@ -84,16 +84,6 @@ function Loaded({ activity, timeZone, route }: { activity: Detail; timeZone: str
   const search = useSearch({ from: "/activities/$activityId" });
   const origin = parseListSearch(search);
   const start = activityStart(activity, timeZone);
-  const heading = activity.name ?? start;
-  const title = `${heading} - makerundev`;
-
-  useEffect(() => {
-    const previous = document.title;
-    document.title = title;
-    return () => {
-      document.title = previous;
-    };
-  }, [title]);
 
   return (
     <Page>
@@ -128,7 +118,7 @@ function Loaded({ activity, timeZone, route }: { activity: Detail; timeZone: str
           )
         }
       >
-        {heading}
+        {activity.name ?? start}
       </PageHeading>
       <Meta activity={activity} start={start} />
       <SummaryStats activity={activity} />

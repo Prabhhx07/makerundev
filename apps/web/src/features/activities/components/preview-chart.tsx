@@ -31,7 +31,7 @@ export function PreviewChart({ activity, setAxis }: { activity: ActivityDetail; 
   );
   const title = (option: typeof chart) =>
     option.metric.startsWith("stryd_") ? `Stryd ${option.title.toLowerCase()}` : option.title;
-  const [low, high] = domain(limits, chart.minSpan);
+  const [low, high] = domain(limits, chart.minSpan, chart.most);
   const plotWidth = Math.max(1, width - LEFT - 24);
   const x = (value: number) => LEFT + ((value - first) * plotWidth) / (last - first);
   const y = (value: number) => TOP + ((chart.reversed ? value - low : high - value) * HEIGHT) / (high - low);

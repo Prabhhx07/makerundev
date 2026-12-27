@@ -23,6 +23,21 @@ test("a search, a sort and a page survive together in the URL and reopen as the 
 
   await page.goto("/activities");
   await expect(page.getByText("56 activities")).toBeVisible();
+  const pages = page.getByRole("navigation", { name: "Pages" });
+  const log = page.getByRole("complementary");
+  await page.setViewportSize({ width: 1280, height: 400 });
+  const lastRun = page.getByRole("navigation", { name: "Activity list" }).getByRole("link").last();
+  await lastRun.click();
+  await expect(lastRun).toHaveAttribute("aria-current", "true");
+  await pages.getByRole("link", { name: "Next" }).click();
+  await expect(pages.getByText("51-56 of 56")).toBeVisible();
+  await expect(pages.locator('[aria-current="page"]')).toHaveText("2");
+  expect(await log.evaluate((element) => element.scrollHeight - element.clientHeight)).toBeGreaterThan(100);
+  await expect(log.getByRole("heading", { name: "Activities" })).toBeInViewport();
+  await pages.getByRole("link", { name: "Previous" }).click();
+  await expect(pages.getByText("1-50 of 56")).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 720 });
+
   await page.getByRole("button", { name: "Customize" }).click();
   await page.getByLabel("Layout").selectOption({ label: "Table" });
   await page.getByRole("button", { name: "Customize" }).click();
@@ -36,7 +51,6 @@ test("a search, a sort and a page survive together in the URL and reopen as the 
   await expect(rows.nth(1)).toContainText("Harbour long run");
   await expect(page.getByRole("columnheader", { name: "Distance" })).toHaveAttribute("aria-sort", "descending");
 
-  const pages = page.getByRole("navigation", { name: "Pages" });
   await pages.getByRole("link", { name: "Page 2" }).click();
   await expect(pages.getByText("51-53 of 53")).toBeVisible();
   await expect(page).toHaveURL(/\?q=harbour&sort=-distance_m&page=2$/);

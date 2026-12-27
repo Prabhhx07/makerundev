@@ -1,3 +1,5 @@
+import { readdirSync } from "node:fs";
+
 import js from "@eslint/js";
 import checkFile from "eslint-plugin-check-file";
 import importX from "eslint-plugin-import-x";
@@ -6,7 +8,7 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
-const FEATURES = ["activities", "training-load", "settings", "strava", "garmin", "map", "studio"];
+const FEATURES = readdirSync(new URL("src/features", import.meta.url));
 const SHARED = ["./src/components", "./src/hooks", "./src/lib", "./src/testing", "./src/types", "./src/utils"];
 
 export default tseslint.config(
@@ -36,6 +38,13 @@ export default tseslint.config(
       "no-restricted-imports": [
         "error",
         { patterns: [{ group: ["../*"], message: "Import with the @/ alias instead of a parent path." }] },
+      ],
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "JSXOpeningElement[name.name='a'] > JSXAttribute[name.name='href'][value.value=/^\\u002F/]",
+          message: "Links between pages are router links: use Link, which keeps the app loaded.",
+        },
       ],
       "import-x/no-cycle": "error",
       "import-x/no-restricted-paths": [

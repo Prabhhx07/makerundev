@@ -123,7 +123,7 @@ function Plots({ activity, selection }: { activity: ActivityDetail; selection: R
       CHARTS.flatMap((chart) => {
         const metricBounds = chart.metric === hidden ? null : bounds[chart.metric];
         if (!metricBounds) return [];
-        const yDomain = domain(metricBounds, chart.minSpan);
+        const yDomain = domain(metricBounds, chart.minSpan, chart.most);
         const label = chart.metric.startsWith("stryd_") ? `Stryd ${chart.title.toLowerCase()}` : chart.title;
         return [{ ...chart, label, bounds: metricBounds, yDomain, ...offScale(series, chart.metric, yDomain) }];
       }),

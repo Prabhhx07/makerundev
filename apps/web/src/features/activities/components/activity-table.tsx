@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { activityStart } from "@/lib/activity-start";
 import { ColumnLabel } from "@/components/column-label";
 import { MetricInfo } from "@/components/metric-term";
+import { Bar } from "@/components/ui/bar";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DEFAULT_SORT } from "@/features/activities/utils/list-search";
 import { nextSort, type SortKey, sortParts } from "@/features/activities/utils/sorting";
@@ -153,11 +154,7 @@ export function ActivityTable({
                 <div className={`${FOLD} text-right`}>{duration(activity.moving_s)}</div>
                 <div className={`${FOLD} text-right`}>{metres(activity.elevation_gain_m)}</div>
                 <div className="mt-2 h-2 w-full md:order-first md:mt-0 md:min-w-6 md:flex-1" aria-hidden>
-                  <div
-                    data-testid="lane"
-                    className="chart-bar h-full bg-primary"
-                    style={{ width: `${longest > 0 ? (activity.distance_m / longest) * 100 : 0}%` }}
-                  />
+                  <Bar data-testid="lane" share={longest > 0 ? activity.distance_m / longest : 0} />
                 </div>
               </div>
             </TableCell>

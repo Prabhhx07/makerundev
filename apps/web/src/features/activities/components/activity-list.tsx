@@ -19,6 +19,7 @@ import {
   withoutFilters,
 } from "@/features/activities/utils/list-search";
 import { useMotion } from "@/hooks/use-motion";
+import { usePageTitle } from "@/hooks/use-page-title";
 import { useMedia, usePreferences } from "@/hooks/use-preferences";
 import { useTimeZone } from "@/hooks/use-time-zone";
 import { useListActivities } from "@/lib/api/endpoints/activities/activities.gen";
@@ -26,6 +27,7 @@ import type { ActivityPage } from "@/lib/api/model/activity-page.gen";
 import { activityCount, distance, duration, localDay, localTime, sport } from "@/lib/format";
 
 export function ActivityList({ search }: { search: ListSearch }) {
+  usePageTitle("Activities");
   const timeZone = useTimeZone();
   const rail = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -111,7 +113,7 @@ export function ActivityList({ search }: { search: ListSearch }) {
           }
         >
           <aside
-            data-scroll-restoration-id="activity-log"
+            data-scroll-restoration-id={`activity-log-${search.page ?? 1}`}
             ref={rail}
             hidden={Boolean(hideList)}
             className={
@@ -199,7 +201,7 @@ function ListBody({
       {table ? (
         <ActivityTable activities={items} timeZone={timeZone.data} sort={search.sort ?? DEFAULT_SORT} />
       ) : (
-        <nav aria-label="Activity list" className="isolate grid">
+        <nav aria-label="Activity list" className="isolate grid grid-cols-1">
           {items.map((item) => (
             <Link
               key={item.id}

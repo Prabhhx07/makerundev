@@ -1,4 +1,4 @@
-import { createRootRoute, Outlet, useLocation } from "@tanstack/react-router";
+import { createRootRoute, Link, Outlet, useLocation } from "@tanstack/react-router";
 import { useLayoutEffect, useRef } from "react";
 
 import { AppHeader } from "@/components/layouts/app-header";
@@ -44,9 +44,9 @@ function NotFound() {
       <PageHeading>Page not found</PageHeading>
       <p className="text-muted-foreground">
         There is nothing at this address.{" "}
-        <a href="/activities" className="text-foreground underline">
+        <Link to="/activities" activeOptions={{ exact: true }} className="text-foreground underline">
           Go to your activities
-        </a>
+        </Link>
         .
       </p>
     </Page>

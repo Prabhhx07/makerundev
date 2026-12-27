@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { ColumnLabel } from "@/components/column-label";
 import { MetricTerm } from "@/components/metric-term";
+import { Bar } from "@/components/ui/bar";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { INTENSITY, TRIGGER } from "@/features/activities/utils/lap-labels";
 import { rangeColumns } from "@/features/activities/utils/range-figures";
@@ -31,9 +32,9 @@ export function ActivityBreakdown({ activity }: { activity: ActivityDetail }) {
         <Section title="Time in zones" wide>
           <p className="max-w-[65ch] text-muted-foreground">
             Set your max and resting heart rate in{" "}
-            <a href="/settings" className="text-foreground underline">
+            <Link to="/settings" className="text-foreground underline">
               Settings
-            </a>{" "}
+            </Link>{" "}
             to see time in zones and TRIMP.
           </p>
         </Section>
@@ -220,15 +221,7 @@ function Zones({ zones }: { zones: Zone[] }) {
                 <div className="font-medium">{zone.name}</div>
                 <div className="text-sm text-muted-foreground">{zoneRange(zone.low_bpm, zone.high_bpm)}</div>
               </TableCell>
-              <TableCell aria-hidden>
-                {zone.share > 0 && (
-                  <div
-                    data-testid="zone-bar"
-                    className="chart-bar h-2 bg-foreground"
-                    style={{ width: `${zone.share * 100}%` }}
-                  />
-                )}
-              </TableCell>
+              <TableCell aria-hidden>{zone.share > 0 && <Bar data-testid="zone-bar" share={zone.share} />}</TableCell>
               <TableCell className={NUMBER}>{duration(zone.elapsed_s)}</TableCell>
               <TableCell className={NUMBER}>{zoneShare(zone.share)}</TableCell>
             </TableRow>

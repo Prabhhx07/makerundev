@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 
 import { isDemo } from "@/lib/demo";
 import { LoadError } from "@/components/load-error";
+import { Bar } from "@/components/ui/bar";
 import { useListActivities } from "@/lib/api/endpoints/activities/activities.gen";
 import type { ActivitySummary } from "@/lib/api/model/activity-summary.gen";
 import { RECENT_METRICS, type RecentMetric } from "@/lib/dashboard-preferences";
@@ -142,11 +143,8 @@ export function RecentActivities({
                     )}
                   </span>
                   {bars && (
-                    <span className="hidden h-1.5 @min-[55rem]:block">
-                      <span
-                        className="chart-bar block h-full bg-primary/75 group-hover:bg-primary"
-                        style={{ width: longest ? `${(100 * item.distance_m) / longest}%` : "0%" }}
-                      />
+                    <span className="hidden @min-[55rem]:block">
+                      <Bar share={longest ? item.distance_m / longest : 0} />
                     </span>
                   )}
                   {metrics.length > 0 && (

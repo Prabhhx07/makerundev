@@ -16,6 +16,7 @@ vi.stubGlobal(
 
 vi.stubGlobal("scrollTo", vi.fn());
 vi.stubGlobal("matchMedia", () => Object.assign(new EventTarget(), { matches: false }));
+Element.prototype.getAnimations = () => [];
 
 beforeAll(() => {
   server.listen({ onUnhandledFrame: "error" });

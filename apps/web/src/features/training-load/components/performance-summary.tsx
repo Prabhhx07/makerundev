@@ -2,10 +2,18 @@ import { Link } from "@tanstack/react-router";
 
 import { MetricTerm } from "@/components/metric-term";
 import { Figure, Figures, SectionHeading } from "@/features/training-load/components/figures";
-import { activityCount } from "@/features/training-load/utils/count";
 import type { Performance } from "@/lib/api/model/performance.gen";
 import type { PerformanceEffort } from "@/lib/api/model/performance-effort.gen";
-import { calendarDay, distanceName, duration, metres, pace, vdot as vdotFigure, withUnit } from "@/lib/format";
+import {
+  activityCount,
+  calendarDay,
+  distanceName,
+  duration,
+  metres,
+  pace,
+  vdot as vdotFigure,
+  withUnit,
+} from "@/lib/format";
 
 const NO_VDOT = "No run in the last 6 weeks with an effort of 3 minutes to 5 hours.";
 const NO_FIT_REASONS = {

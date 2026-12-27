@@ -52,6 +52,7 @@ The data directory holds:
 - `makerundev.db` - a SQLite database with one row per activity and its summary, your athlete settings and map tile source, and your Strava tokens, Garmin key and sync progress once connected. A data directory created under the old name keeps its `pacelab.db`, which is used as it is. The app upgrades it to the latest schema on startup, so a newer version can open an older data directory, but not the other way round. After an upgrade that changes how a stored fact is worked out, the first start reads every activity's stream once before it serves.
 - `originals/` - each imported file as uploaded (for a ZIP, the file inside), named by its SHA-256, and each synced Strava activity's summary, laps and streams as gzipped JSON, named `strava-<id>`
 - `streams/` - the normalised record stream of each activity as Parquet
+- `garmin/` - once you sync from Garmin, its listing entry for each activity as gzipped JSON, named `<id>.json.gz`, and the original daily health responses in `garmin/health/`
 - any `.pmtiles` map tile file you put there yourself, which **Settings → Map** offers as a local tile file ([docs/map.md](https://github.com/tanhtruong/makerundev/blob/main/docs/map.md))
 
 Importing the same file twice is detected by its hash and skipped. Uploads are capped at 64 MB per file. To back up, copy the whole directory; with Docker, `docker cp makerundev:/data ./makerundev-backup` (`docker compose cp` from a clone).
@@ -91,7 +92,9 @@ Create a Personal API key in Garmin Connect on the web under **Settings → Pers
 | `GET /activities` | Activity log with preview, filters and import form |
 | `GET /trends` | Activity trends and rolling averages |
 | `GET /load?days=90\|180\|365\|all` | Fitness, fatigue and form from daily TRIMP (default 180 days), in the React app |
+| `GET /health?days=90\|180\|365\|all` | Daily sleep, HRV and the other Garmin health readings, linked once there are any (the React app) |
 | `GET /activities/{id}` | Activity page with charts, best efforts, time in zones and TRIMP (the React app) |
+| `GET /studio?run={id}` | Turn a run into a carousel or a reel (the React app) |
 | `GET /settings` | Athlete settings form (the React app) |
 | `GET /strava` | Strava connection, sync status and skipped activities (the React app) |
 | `POST /strava/connect` | Start connecting: redirects to Strava's authorisation page |
@@ -100,16 +103,26 @@ Create a Personal API key in Garmin Connect on the web under **Settings → Pers
 | `GET /api/dashboard` | Weekly totals, seven days of distance and eight weeks of totals, filtered by optional `week` and repeated `sport` |
 | `GET /api/activities?limit=50&offset=0` | Activities newest first with their summaries and TRIMP, as `{items, total}` JSON (`limit` up to 200) |
 | `POST /api/activities` | Import one or more files (multipart field `files`) and report each as `imported`, `already_imported` or `failed`, with the activity id or the reason |
+| `GET /api/activities/{id}?axis=distance\|time\|elapsed` | One activity: its summary, splits, laps, zones, best efforts, route and the thinned chart series on the chosen axis |
 | `GET /api/activities/{id}/records` | The activity's record stream, as JSON |
+| `GET /api/activities/{id}/selection?start_s=0&end_s=600` | Every recorded sample and the summary figures between two elapsed times |
+| `PUT /api/activities/{id}/exclusion` | Leave a run out of VDOT and critical speed, or count it again; 409 for a sport that never counts |
+| `GET /api/activities/{id}/studio` | The figures a Studio post of the run draws; 404 for a sport other than running |
+| `GET /api/trends?figure=distance_m` | One stored figure over time with its rolling average, under the activity list's filters |
 | `GET /api/settings` | The saved athlete settings (or `null`), the defaults a first save starts from, zone starts in bpm, the highest recorded heart rate and the accepted timezone names |
 | `PUT /api/settings` | Save the athlete settings and report how many activities had TRIMP recomputed; an invalid value is refused with 422 naming the field |
+| `POST /api/garmin/settings` | Garmin's heart rates, zone starts and latest weight to compare with the saved settings; saves nothing |
 | `GET /api/training-load` | Fitness, fatigue and form per day over `days` (`90`, `180`, `365` or `all`), the weekly table, and current VDOT and critical speed with their efforts |
+| `GET /api/health?limit=50&offset=0` | Daily Garmin health readings newest first, as `{items, total}` JSON |
+| `GET /api/health/trends` | Each health reading per day over `days`, with its bounds and 28-day baseline |
 | `GET /api/strava` | Whether Strava is configured and connected, the sync's progress, how the last sync ended and the skipped activities |
 | `POST /api/strava/sync` | Start a sync in the background (202 with the same body as `GET /api/strava`; 409 before Strava is connected) |
 | `DELETE /api/strava` | Revoke access, delete Strava-only activities and report how many were removed |
 | `GET /api/garmin` | Whether a Garmin key is saved, and the sync's progress, outcome and skipped activities; never the key |
 | `PUT /api/garmin/key` | Check a Personal API key with Garmin and save it; a key Garmin refuses is a 422, and Garmin out of reach a 502 |
 | `POST /api/garmin/sync` | Start a sync in the background (202), or keep the one running |
+| `GET /api/garmin/health` | Whether any health readings exist, and the health sync's progress and outcome |
+| `POST /api/garmin/health/sync` | Start a health sync in the background (202 with the same body as `GET /api/garmin/health`; 409 without a key or while activities sync) |
 | `DELETE /api/garmin/key` | Delete the key and sync progress; imported activities stay |
 | `GET /api/map-source` | The map tile source the owner picked (or `null`) with its address, attribution and provider, the presets the settings page offers, and the `.pmtiles` files in the data directory |
 | `PUT /api/map-source` | Pick OpenStreetMap, OpenFreeMap, a custom raster template or style address with its attribution, or a local tile file by name; an address, attribution or file the server refuses is a 422 naming the field ([docs/map.md](https://github.com/tanhtruong/makerundev/blob/main/docs/map.md)) |

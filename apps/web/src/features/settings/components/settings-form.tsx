@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { type ReactNode, type SubmitEvent, useEffect, useState } from "react";
+import { type ReactNode, type SubmitEvent, useEffect, useRef, useState } from "react";
 
 import { GarminComparison } from "@/features/settings/components/garmin-comparison";
 import { MetricInfo } from "@/components/metric-term";
@@ -36,7 +36,7 @@ const COEFFICIENTS: Record<TrimpCoefficients, string> = {
   [TrimpCoefficients.male]: "Male",
   [TrimpCoefficients.female]: "Female",
 };
-const SELECT = "h-8 justify-self-start border border-input bg-background px-2 text-[15px]";
+const SELECT = "justify-self-start text-[15px]";
 
 function savedNotice({ trimp_recomputed, trimp_unreadable }: SettingsSaved): string {
   let notice = "Settings saved.";
@@ -65,6 +65,14 @@ export function SettingsForm({ view }: { view: SettingsView }) {
   const [edits, setEdits] = useState<Partial<SettingsFormValues>>({});
   const values = { ...formValues(view), ...edits };
   const [errors, setErrors] = useState<FieldErrors>({});
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (Object.keys(errors).length === 0) return;
+    const refused = form.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+    const section = refused?.closest("details");
+    if (section) section.open = true;
+    refused?.focus();
+  }, [errors]);
   const [copied, setCopied] = useState(false);
   const [failed, setFailed] = useState(false);
   const save = useSaveSettings<unknown>({
@@ -134,6 +142,7 @@ export function SettingsForm({ view }: { view: SettingsView }) {
 
   return (
     <form
+      ref={form}
       aria-label="Athlete settings"
       aria-busy={garmin.isPending}
       noValidate
@@ -166,21 +175,6 @@ export function SettingsForm({ view }: { view: SettingsView }) {
       {copied && (
         <p role="status" className="border-y border-border py-3">
           Selected values copied. Review them below and choose Save to keep them.
-        </p>
-      )}
-      {save.isSuccess && (
-        <p role="status" className="border-y border-border py-4">
-          {savedNotice(save.data)}
-        </p>
-      )}
-      {invalid && (
-        <p role="alert" className="border-y border-border py-4 font-semibold">
-          Some values need fixing. Nothing was saved.
-        </p>
-      )}
-      {failed && (
-        <p role="alert" className="border-y border-border py-4">
-          Your settings could not be saved. Try again.
         </p>
       )}
 
@@ -377,10 +371,17 @@ export function SettingsForm({ view }: { view: SettingsView }) {
         </Field>
       </Section>
 
-      <div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
         <Button type="submit" disabled={save.isPending || preview.isPending}>
           {save.isPending ? "Saving" : "Save"}
         </Button>
+        {save.isSuccess && <p role="status">{savedNotice(save.data)}</p>}
+        {invalid && (
+          <p role="alert" className="font-semibold">
+            Some values need fixing. Nothing was saved.
+          </p>
+        )}
+        {failed && <p role="alert">Your settings could not be saved. Try again.</p>}
       </div>
     </form>
   );

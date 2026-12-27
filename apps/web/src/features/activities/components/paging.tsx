@@ -52,6 +52,7 @@ export function Paging({
                   <Link
                     to="/activities"
                     search={(previous) => ({ ...previous, activity: undefined, page: item > 1 ? item : undefined })}
+                    activeOptions={{ exact: true }}
                     aria-current={item === page ? "page" : undefined}
                     aria-label={`Page ${item}`}
                     className={NUMBER}
@@ -84,6 +85,7 @@ function PageLink({ page, enabled, children }: { page: number; enabled: boolean;
       <Link
         to="/activities"
         search={(previous) => ({ ...previous, activity: undefined, page: page > 1 ? page : undefined })}
+        activeOptions={{ exact: true }}
       >
         {children}
       </Link>

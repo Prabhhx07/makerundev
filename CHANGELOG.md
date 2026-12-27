@@ -14,9 +14,21 @@ A change to a metric definition is always listed, with how results shift for exi
 - [Try the read-only demo](https://demo.makerun.dev/) from the project page or README. Explore 200 simulated activities without an account or a watch file. For a local copy, run `make public-demo` after building the web app or build the Dockerfile’s `demo` target. Each start generates fresh temporary data separate from your training log.
 - Search metric definitions on [makerun.dev](https://makerun.dev/guides.html) and download a synthetic interval session. Three guides use it to compare kilometre splits with best efforts, analyse watch data in Python and calculate training load.
 
+### Changed
+
+- Activity charts draw a steady reading as steady. Heart rate, elevation, cadence, power, running dynamics, respiration rate, temperature and the Stryd readings now keep a minimum range on the value axis, as pace and speed already did. A cadence that moves between 174 and 176 steps/min no longer fills the plot.
+- Time in zones, the split bars beside the activity list and the distance bars under Recent runs match the bars in the activity table: one height, one shape and your accent colour.
+
 ### Fixed
 
 - When you clear an activity search with no matches, the list shows loading rows until your activities arrive. Import and account setup links no longer flash during that wait.
+- The activity list stays inside its pane. A long file name, or a window between 900 and 1,250 px wide, used to make the list scroll sideways and push the distances out of view.
+- Every page names itself in the browser tab, history and bookmarks, such as "Training load - makerundev". Only an activity's page did before, so a screen reader announced the same title on every other page.
+- Links to Settings and Activities on Training load, an activity's page and the page for an unknown address open at once instead of reloading the app.
+- The drop-downs in Settings are as tall as the fields beside them, and the link on the Garmin page lines up with the edge of the page.
+- Changing page in the activity list beside the preview starts at the top of the new page. It used to open partway down, and screen readers announced Previous as the current page.
+- Saving Settings shows the result beside Save, and a refused value moves you to its field. Both messages used to appear at the top of the form, out of view.
+- Clicking on a chart's line, grid or labels selects the chart, so the arrow keys step through its readings. Only a click on empty space did before.
 
 ## [0.11.0] - 2026-12-26
 

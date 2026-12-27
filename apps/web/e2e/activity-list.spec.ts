@@ -89,6 +89,23 @@ test("the activity list loads neither the map nor the chart library", async ({ p
   expect(holding("recharts")).toEqual([]);
 });
 
+test("a long file name stays inside the activity list instead of scrolling it sideways", async ({ page, request }) => {
+  const name = "morning-run-around-the-harbour-and-back-along-the-canal.gpx";
+  const imported = await request.post("/api/activities", {
+    multipart: {
+      files: { name, mimeType: "application/gpx+xml", buffer: Buffer.from(gpx("", "2026-03-01T07:00:00Z", 2)) },
+    },
+  });
+  expect(imported.ok()).toBe(true);
+
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await page.goto("/activities");
+  const pane = page.getByRole("complementary");
+  await expect(pane.getByText(name)).toBeVisible();
+
+  expect(await pane.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+});
+
 test("the selected run and customized view survive a reload and reset independently", async ({ page, request }) => {
   for (const [name, day] of [
     ["Hills", 1],

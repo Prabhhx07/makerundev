@@ -73,7 +73,7 @@ Inside `apps/web`, `pnpm generate` regenerates the API client and `pnpm format` 
 The layout follows Bulletproof React, and ESLint enforces it:
 
 - `src/app` holds the providers, the router and the routes (TanStack Router, file-based, in `src/app/routes`).
-- `src/features/<feature>` holds one feature's components and helpers. The features are `activities`, `dashboard`, `training-load`, `settings`, `strava`, `garmin` and `map`, matching the API tags.
+- `src/features/<feature>` holds one feature's components and helpers. The features are `activities`, `dashboard`, `garmin`, `health`, `map`, `settings`, `strava`, `studio` and `training-load`. Each but `studio`, which draws an activity's figures, matches an API tag. ESLint reads the folder names from disk, so a new feature is covered as soon as its folder exists.
 - `src/components`, `src/lib` and `src/testing` are shared code, and so are `src/hooks`, `src/types` and `src/utils` once something needs them. `src/components/layouts/page.tsx` sets the usual width, padding and headings. The split activity log uses its own width and independently scrolling list.
 
 Imports flow from shared code to features to the app. A feature never imports another feature, and shared code never imports a feature or the app. Where a page joins two features, its route file composes them: the settings route puts `map`'s section under the settings form, and the activity route passes `map`'s `RouteMap` to `ActivityDetail` through its `route` prop. File and folder names are kebab-case, imports use `@/` rather than `../`, and there are no `index.ts` barrel files.

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { RecentActivities } from "@/features/dashboard/components/recent-activities";
 import { WeekOverview, WeeklyProgress, WeeklyTotal } from "@/features/dashboard/components/week-overview";
 import { WidgetBoard } from "@/features/dashboard/components/widget-board";
+import { usePageTitle } from "@/hooks/use-page-title";
 import { useGetDashboard } from "@/lib/api/endpoints/dashboard/dashboard.gen";
 import type { Dashboard } from "@/lib/api/model/dashboard.gen";
 import type { Sport } from "@/lib/api/model/sport.gen";
@@ -17,6 +18,7 @@ export type DashboardSearch = { week?: string; scope?: "all" };
 const RUNS: Sport[] = ["running", "trail_running", "treadmill_running"];
 
 export function DashboardPage({ search }: { search: DashboardSearch }) {
+  usePageTitle("Dashboard");
   const sport = search.scope ? undefined : RUNS;
   const query = useGetDashboard({ week: search.week, sport });
   const data = query.data;

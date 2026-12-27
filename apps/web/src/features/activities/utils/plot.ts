@@ -23,12 +23,11 @@ export function axisTicks(series: SeriesRow[], key: Coordinate, plotWidth: numbe
   return valueTicks(first / 1000, last / 1000, most).map((tick) => ({ ...tick, value: tick.value * 1000 }));
 }
 
-export function domain(bounds: Bounds, minSpan = 2): [number, number] {
-  const span = bounds.high - bounds.low;
-  if (span > 0 && span >= minSpan) return [bounds.low, bounds.high];
-  const middle = (bounds.low + bounds.high) / 2;
-  const half = Math.max(span, minSpan) / 2;
-  return [middle - half, middle + half];
+export function domain({ low, high }: Bounds, minSpan: number, most = Infinity): [number, number] {
+  if (high - low >= minSpan) return [low, high];
+  const centred = Math.min((low + high) / 2, Math.max(most, high) - minSpan / 2) - minSpan / 2;
+  const bottom = low < 0 ? centred : Math.max(0, centred);
+  return [bottom, bottom + minSpan];
 }
 
 type Side = "below" | "above";

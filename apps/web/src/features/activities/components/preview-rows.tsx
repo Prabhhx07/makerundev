@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { MetricTerm } from "@/components/metric-term";
+import { Bar } from "@/components/ui/bar";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { ActivityDetail } from "@/lib/api/model/activity-detail.gen";
 import { distance, distanceName, duration, heartRate, metres, pace, speed, UNITS } from "@/lib/format";
@@ -82,10 +83,7 @@ export function PreviewRows({ activity }: { activity: ActivityDetail }) {
                   <TableCell>{duration("moving_s" in row ? row.moving_s : row.elapsed_s)}</TableCell>
                   <TableCell>{cycling ? speed(row.speed_mps) : pace(row.pace_s_per_km)}</TableCell>
                   <TableCell className="hidden @2xl:table-cell">
-                    <div
-                      className="chart-bar h-1.5 rounded-r-sm bg-primary/60"
-                      style={{ width: largest > 0 ? `${(100 * (row.speed_mps ?? 0)) / largest}%` : 0 }}
-                    />
+                    <Bar share={largest > 0 ? (row.speed_mps ?? 0) / largest : 0} />
                   </TableCell>
                   {showHeart && <TableCell>{heartRate(figures?.avg_heart_rate_bpm ?? null)}</TableCell>}
                   {showClimb && <TableCell>{metres(figures?.elevation_gain_m ?? null)}</TableCell>}

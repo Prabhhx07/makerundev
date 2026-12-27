@@ -1,4 +1,5 @@
-import { InlineCode, SectionHeading } from "@/features/strava/components/prose";
+import { SectionHeading } from "@/components/layouts/page";
+import { InlineCode } from "@/features/strava/components/prose";
 
 export function ConnectSteps({ callbackDomain }: { callbackDomain: string }) {
   return (

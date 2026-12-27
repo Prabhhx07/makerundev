@@ -34,13 +34,28 @@ test("saving settings shows the API's field errors, then recomputes TRIMP and ke
   await expect(page.getByLabel("Zone 4 starts at")).toHaveAccessibleDescription(
     "Each zone must start above the one before it.",
   );
+  await expect(page.getByLabel("Zone 4 starts at")).toBeFocused();
+  await expect(page.getByLabel("Zone 4 starts at")).toBeInViewport();
 
   await page.getByLabel("Zone 4 starts at").fill("80");
   await page.getByRole("button", { name: "Save", exact: true }).click();
 
   await expect(page.getByRole("status")).toHaveText("Settings saved. TRIMP recomputed for 1 activity.");
+  await expect(page.getByRole("status")).toBeInViewport();
   await expect(page.getByRole("alert")).toHaveCount(0);
   await expect(page.getByLabel("Zone 2 starts at")).toHaveAccessibleDescription("134 bpm");
+
+  const fixedStarts = page.getByText("Fixed zone starts", { exact: true });
+  const fifthStart = page.getByLabel("Zone 5 fixed start");
+  await fixedStarts.click();
+  await fifthStart.fill("195");
+  await fixedStarts.click();
+  await expect(fifthStart).toBeHidden();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(fifthStart).toBeFocused();
+  await fifthStart.fill("");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("status")).toBeVisible();
 
   const speed = page.getByRole("group", { name: "Transition speed" });
   const off = speed.getByRole("radio", { name: "Off" });
